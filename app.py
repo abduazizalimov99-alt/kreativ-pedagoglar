@@ -207,12 +207,37 @@ def dashboard():
 def my_tests():
     tests=Test.query.filter_by(user_id=current_user.id).order_by(Test.updated_at.desc()).all()
     return render_template('tests.html',tests=tests)
+def editor_payload(test):
+    if test is None:
+        return None
+    return {
+        'title': test.title,
+        'description': test.description,
+        'game_type': test.game_type,
+        'settings': test.settings or {},
+        'questions': [
+            {
+                'type': q.question_type,
+                'prompt': q.prompt,
+                'options': q.options or [],
+                'correct': q.correct_answer,
+                'expected': q.expected_answer,
+                'points': q.points,
+            }
+            for q in test.questions
+        ],
+    }
+
 @app.get('/create')
 @login_required
-def create(): return render_template('editor.html',test=None)
+def create():
+    return render_template('editor.html', test=None, edit_data=None)
+
 @app.get('/tests/<int:test_id>/edit')
 @login_required
-def edit(test_id): return render_template('editor.html',test=owner_test(test_id))
+def edit(test_id):
+    test = owner_test(test_id)
+    return render_template('editor.html', test=test, edit_data=editor_payload(test))
 @app.get('/tests/<int:test_id>/preview')
 @login_required
 def preview_teacher(test_id):
