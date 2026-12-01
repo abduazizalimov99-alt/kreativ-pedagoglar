@@ -1,3 +1,25 @@
+// Responsive navigation: keep every destination reachable on small screens.
+const menuToggle=document.getElementById('mobileMenuToggle');
+const siteNav=document.getElementById('siteNav');
+menuToggle?.addEventListener('click',()=>{
+ const opened=menuToggle.getAttribute('aria-expanded')==='true';
+ menuToggle.setAttribute('aria-expanded',String(!opened));
+ menuToggle.setAttribute('aria-label',opened?'Menyuni ochish':'Menyuni yopish');
+ document.querySelector('.top')?.classList.toggle('menu-open',!opened);
+});
+siteNav?.addEventListener('click',e=>{
+ if(e.target.closest('a')||e.target.closest('button')){
+  menuToggle?.setAttribute('aria-expanded','false');
+  menuToggle?.setAttribute('aria-label','Menyuni ochish');
+  document.querySelector('.top')?.classList.remove('menu-open');
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+ menuToggle?.setAttribute('aria-expanded','false');
+ menuToggle?.setAttribute('aria-label','Menyuni ochish');
+ document.querySelector('.top')?.classList.remove('menu-open');
+}});
+
 
 document.addEventListener('click',async e=>{
  const copy=e.target.closest('[data-copy]'); if(copy){try{await navigator.clipboard.writeText(copy.dataset.copy);copy.textContent='Nusxalandi ✓'}catch{prompt('Havolani nusxalang:',copy.dataset.copy)}}
