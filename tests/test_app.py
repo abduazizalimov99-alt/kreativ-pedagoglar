@@ -1,0 +1,44 @@
+
+import os, tempfile, unittest
+os.environ['SECRET_KEY']='test-secret-key-long-enough'
+fd, dbfile=tempfile.mkstemp(suffix='.db'); os.close(fd)
+os.environ['DATABASE_URL']='sqlite:///'+dbfile
+import sys
+sys.path.insert(0,os.path.dirname(os.path.dirname(__file__)))
+import app as project
+class PlatformTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  project.app.config.update(TESTING=True,WTF_CSRF_ENABLED=False,SQLALCHEMY_DATABASE_URI='sqlite://')
+  with project.app.app_context(): project.db.drop_all();project.db.create_all()
+ def setUp(self):
+  self.client=project.app.test_client()
+  with project.app.app_context():
+   project.db.session.remove()
+   project.db.drop_all();project.db.create_all()
+ def register(self):
+  return self.client.post('/register',data={'name':'Test O‘qituvchi','email':'teacher@example.com','password':'password123','confirm':'password123'},follow_redirects=True)
+ def create_test(self):
+  self.register()
+  data={'title':'Matematika testi','description':'Sinov','game_type':'basketbol','settings':{'require_name':True,'passing_score':60},'questions':[{'type':'choice','prompt':'2 + 2 = ?','options':['3','4'],'correct':1,'points':5},{'type':'open','prompt':'Izoh bering','expected':'To‘rt','points':2}]}
+  r=self.client.post('/api/tests',json=data)
+  self.assertEqual(r.status_code,201,r.get_json())
+  return r.get_json()
+ def test_registration_and_dashboard(self):
+  r=self.register();self.assertEqual(r.status_code,200);self.assertIn(b'Xush kelibsiz',r.data)
+  self.assertEqual(self.client.get('/dashboard').status_code,200)
+ def test_create_public_submission_results(self):
+  out=self.create_test(); slug=out['url'].split('/')[-1]
+  public=self.client.get('/api/public/'+slug);self.assertEqual(public.status_code,200)
+  q=public.get_json()['questions'];self.assertNotIn('correct_answer',q[0]);self.assertNotIn('correct',q[0])
+  check=self.client.post('/api/public/'+slug+'/check',json={'question_id':q[0]['id'],'answer':'1'})
+  self.assertTrue(check.get_json()['correct'])
+  sub=self.client.post('/api/public/'+slug+'/submit',json={'student_name':'Ali','answers':[{'answer':'1'},{'answer':'To‘rt'}]})
+  self.assertEqual(sub.status_code,201);self.assertEqual(sub.get_json()['score'],5)
+  test_id=out['id'];self.assertEqual(self.client.get(f'/tests/{test_id}/results').status_code,200)
+ def test_validation_and_logout(self):
+  self.register()
+  r=self.client.post('/api/tests',json={'title':'','questions':[]})
+  self.assertEqual(r.status_code,400)
+  self.assertEqual(self.client.post('/logout').status_code,302)
+if __name__=='__main__': unittest.main()
