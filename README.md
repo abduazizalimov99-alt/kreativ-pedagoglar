@@ -86,4 +86,14 @@ render.yaml
 - O‘qituvchi kirishi 30 kunlik `remember` cookie va doimiy Flask sessiyasi bilan saqlanadi. Brauzer cookie-fayllarini bloklamasligi kerak.
 - Render muhitida `FLASK_ENV=production` bo‘lishi kerak; HTTPS cookie xavfsiz bayrog‘i shu rejimda yoqiladi.
 - Test konstruktorida sport turini tanlash yo‘q: har bir savolda basketbol, bouling yoki futbol sahnasi tasodifiy chiqadi.
-- O‘yin maydonlari emoji-stikerlar o‘rniga loyihaga kiritilgan SVG stadion/maydon tasvirlari va animatsiyalaridan foydalanadi. Katta ekran uchun “To‘liq ekran” tugmasi mavjud.
+- Sport sahnalari Three.js asosidagi haqiqiy 3D maydonlar, yorug‘lik, to‘p fizikasi va interaktiv zarbalar bilan ishlaydi. WebGL yoki CDN ishlamasa, SVG sahna zaxira ko‘rinishi ko‘rsatiladi. Katta ekran uchun “To‘liq ekran” tugmasi mavjud.
+
+
+### 3D sport mini-o‘yinlari
+
+Test davomida basketbol, bouling va futbol penalti mini-o‘yinlari avtomatik ravishda tasodifiy tanlanadi. O‘quvchi 3D sahnada to‘pni sichqoncha yoki barmoq bilan tortib, yuqoriga qo‘yib yuboradi; klaviatura/touch muqobili sifatida “OTISH” tugmasi ham bor. Three.js brauzerda jsDelivr CDN orqali yuklanadi; CDN yoki WebGL mavjud bo‘lmasa, avvalgi SVG sahna zaxira ko‘rinishida ishlaydi. Test yaratish formasida o‘yin tanlash maydoni yo‘q — barcha yangi testlar `random` rejimida saqlanadi.
+
+
+### 3D answer-result scenes
+
+The sports stage is a passive Three.js presentation, not a mini-game. Students only answer the quiz question. After a multiple-choice answer is checked, a correct answer automatically sends the ball into the target (basketball hoop, bowling pins, or football goal); an incorrect answer automatically animates a clear miss. No drag, aim, shoot button, score counter, or game controls are shown. The sport is selected randomly for each question.

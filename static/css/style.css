@@ -127,3 +127,18 @@ button,.btn{touch-action:manipulation}
  .sports-stage{height:160px}.theater-question{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.mobile-menu-toggle span{transition:none}}
+
+
+/* Real-time Three.js sports mini-games */
+.stage-art.is-3d{overflow:hidden;background:#101a3a;isolation:isolate}
+.three-scene-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}
+.three-scene-canvas:active{cursor:grabbing}
+.three-score,.three-hint,.three-launch,.three-feedback{position:absolute;z-index:5;font-family:inherit}
+.three-score{top:54px;right:18px;padding:7px 11px;border:1px solid #ffffff38;border-radius:999px;background:#0a153cba;color:#fff;font-size:11px;font-weight:950;letter-spacing:.08em;backdrop-filter:blur(8px)}
+.three-hint{left:50%;bottom:14px;transform:translateX(-50%);max-width:70%;padding:8px 13px;border-radius:999px;background:#07152dbd;color:#fff;text-align:center;font-size:10px;font-weight:900;letter-spacing:.08em;pointer-events:none;backdrop-filter:blur(8px)}
+.three-launch{right:16px;bottom:13px;padding:9px 15px;border:1px solid #ffffff8a;border-radius:999px;background:#fff;color:#1b2850;font-size:10px;font-weight:1000;letter-spacing:.08em;cursor:pointer;box-shadow:0 5px 18px #07152d55}
+.three-launch:hover{transform:translateY(-1px);background:#fff3d9}.three-launch:disabled{opacity:.5;cursor:wait}
+.three-feedback{left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;padding:13px 20px;border:1px solid #ffffff88;border-radius:16px;background:#07152de8;color:#fff;text-align:center;font-size:clamp(14px,2vw,22px);font-weight:1000;white-space:nowrap;box-shadow:0 15px 40px #07152d77;transition:opacity .18s,transform .18s;pointer-events:none}
+.three-feedback.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.three-feedback.good{color:#8dffd2}.three-feedback.miss{color:#ffd29c}
+@media(max-width:680px){.three-score{top:38px;right:9px;font-size:9px;padding:6px 8px}.three-hint{bottom:9px;left:9px;right:86px;max-width:none;transform:none;font-size:8px;padding:7px 8px}.three-launch{right:9px;bottom:8px;padding:8px 10px;font-size:9px}.three-feedback{white-space:normal;width:max-content;max-width:85%;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.three-feedback{transition:none}}

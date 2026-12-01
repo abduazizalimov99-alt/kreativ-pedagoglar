@@ -1,5 +1,5 @@
 import os, json, secrets, re
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from functools import wraps
 from urllib.parse import urlparse
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, abort, session
@@ -25,7 +25,12 @@ app.config.update(
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     MAX_CONTENT_LENGTH=2 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
-    SESSION_COOKIE_SECURE=os.getenv('FLASK_ENV') == 'production',
+    SESSION_COOKIE_SECURE=os.getenv('FLASK_ENV') == 'production' or os.getenv('RENDER') == 'true',
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    SESSION_REFRESH_EACH_REQUEST=True,
+    REMEMBER_COOKIE_DURATION=timedelta(days=30),
+    REMEMBER_COOKIE_HTTPONLY=True, REMEMBER_COOKIE_SAMESITE='Lax',
+    REMEMBER_COOKIE_SECURE=os.getenv('FLASK_ENV') == 'production' or os.getenv('RENDER') == 'true',
     WTF_CSRF_TIME_LIMIT=3600
 )
 db=SQLAlchemy(app)
@@ -54,7 +59,7 @@ class Test(db.Model):
     user_id=db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
     title=db.Column(db.String(180), nullable=False)
     description=db.Column(db.Text, default='')
-    game_type=db.Column(db.String(20), default='basketbol')
+    game_type=db.Column(db.String(20), default='random')
     settings=db.Column(db.JSON, default=dict)
     public_slug=db.Column(db.String(32), unique=True, nullable=False, index=True)
     is_published=db.Column(db.Boolean, default=True)
@@ -140,8 +145,9 @@ def validate_payload(data):
             clean.append(dict(position=i,question_type='open',prompt=prompt,options=[],correct_answer=None,expected_answer=expected,points=points))
         else: raise ValueError('Savol turi noto‘g‘ri.')
     settings=data.get('settings') or {}
-    game=data.get('game_type','basketbol')
-    if game not in ('basketbol','bouling','futbol'): game='basketbol'
+    # Game selection is intentionally removed: every test uses random 3D sports mini-games.
+    game='random'
+    # New tests use a random sports challenge on every question; legacy test types remain readable.
     time_limit=settings.get('time_limit')
     if time_limit not in (None,'',0,'0'):
         time_limit=max(1,min(180,int(time_limit)))
@@ -164,7 +170,7 @@ def register():
         elif pw!=confirm: flash('Parollar mos kelmadi.','error')
         elif User.query.filter_by(email=email).first(): flash('Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.','error')
         else:
-            u=User(name=name,email=email); u.set_password(pw); db.session.add(u); db.session.commit(); login_user(u); return redirect(url_for('dashboard'))
+            u=User(name=name,email=email); u.set_password(pw); db.session.add(u); db.session.commit(); session.permanent = True; login_user(u, remember=True); return redirect(url_for('dashboard'))
     return render_template('auth.html',mode='register')
 @app.route('/login',methods=['GET','POST'])
 @limiter.limit('10 per minute',methods=['POST'])
@@ -173,7 +179,7 @@ def login():
     if request.method=='POST':
         email=request.form.get('email','').strip().lower(); pw=request.form.get('password','')
         u=User.query.filter_by(email=email).first()
-        if u and u.check_password(pw): login_user(u,remember=False); return redirect(request.args.get('next') if (request.args.get('next','').startswith('/') and not request.args.get('next','').startswith('//')) else url_for('dashboard'))
+        if u and u.check_password(pw): session.permanent = True; login_user(u,remember=True); return redirect(request.args.get('next') if (request.args.get('next','').startswith('/') and not request.args.get('next','').startswith('//')) else url_for('dashboard'))
         flash('Elektron pochta yoki parol noto‘g‘ri.','error')
     return render_template('auth.html',mode='login')
 @app.get('/auth/google')
@@ -189,7 +195,7 @@ def google_callback():
         u=User.query.filter((User.google_sub==sub)|(User.email==email)).first()
         if not u: u=User(name=info.get('name','O‘qituvchi')[:120],email=email,google_sub=sub); db.session.add(u)
         else: u.google_sub=sub
-        db.session.commit(); login_user(u); return redirect(url_for('dashboard'))
+        db.session.commit(); session.permanent = True; login_user(u, remember=True); return redirect(url_for('dashboard'))
     except Exception: app.logger.exception('Google OAuth error'); flash('Google orqali kirishda xatolik yuz berdi. Keyinroq urinib ko‘ring.','error'); return redirect(url_for('login'))
 @app.post('/logout')
 @login_required
@@ -281,7 +287,7 @@ def public_data(slug):
     return jsonify(id=t.id,title=t.title,description=t.description,game_type=t.game_type,settings={k:v for k,v in (t.settings or {}).items() if k in ('time_limit','require_name','passing_score','randomize','shuffle_answers')},
       questions=[dict(id=q.id,type=q.question_type,prompt=q.prompt,options=q.options if q.question_type=='choice' else [],points=q.points) for q in t.questions])
 @app.post('/api/public/<slug>/check')
-@limiter.limit('30 per minute')
+@limiter.limit('90 per minute')
 def check_public_answer(slug):
     t=Test.query.filter_by(public_slug=slug,is_published=True).first_or_404()
     data=request.get_json(silent=True) or {}
