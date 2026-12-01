@@ -207,3 +207,33 @@ body{background:#f5f0ff;color:#241447}
 .stage-art.is-2d svg{display:none}
 .telegram-link{color:#2588d9;font-weight:800;white-space:nowrap}.telegram-link:hover{text-decoration:underline}
 @media(max-width:700px){.footer .telegram-link{font-size:13px}}
+
+
+/* Version 9: real Kreativ Pedagoglar identity + polished playful UI */
+.brand{gap:10px;min-height:48px}
+.brand-logo{display:block;width:43px;height:43px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 5px #1b24501c)}
+.brand>span:last-child{display:inline-block;line-height:1.15}
+.footer-brand{display:flex;align-items:center;gap:9px;color:var(--ink)!important;font-size:15px}
+.footer-brand .brand-logo{width:39px;height:39px}
+.auth-card{position:relative;overflow:hidden}
+.auth-card:before{content:"";position:absolute;left:-55px;top:-75px;width:170px;height:170px;border-radius:50%;background:linear-gradient(135deg,#fff2c6,#ffe1e9);opacity:.65;pointer-events:none}
+.auth-logo{position:relative;display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 8px;filter:drop-shadow(0 8px 10px #28335a15)}
+.auth-card>.eyebrow{display:block;text-align:center}
+.auth-card h1,.auth-card>p{text-align:center}
+.auth-card form{position:relative}
+.btn.google{position:relative;min-height:49px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #dfe3ec;background:#fff;color:#303545;border-radius:13px;font-weight:700;box-shadow:0 2px 5px #25345a0a;transition:background .18s,border-color .18s,transform .18s}
+.btn.google:hover{background:#fafbff;border-color:#c9d0df;transform:translateY(-1px);box-shadow:0 5px 14px #25345a12}
+.btn.google img{width:21px;height:21px;object-fit:contain;flex:none}
+.play-brand{min-height:52px;gap:11px}
+.play-logo{width:47px;height:47px}
+.play-brand-name{font:800 16px Manrope,sans-serif;letter-spacing:-.02em}
+.play-brand-name b{color:#ffd45e}
+.play-brand .theater-tag{margin-left:4px}
+.sports-stage{border:4px solid #fff;box-shadow:0 12px 28px #1b245022,inset 0 0 0 1px #ffffff88;background:#bdeaff}
+.stage-art.is-2d .sport-canvas{filter:saturate(1.08) contrast(1.015)}
+.stage-topline{padding:8px 12px;border-radius:999px;background:#34216b99;backdrop-filter:blur(5px);width:max-content;max-width:calc(100% - 34px);font-size:10px;letter-spacing:.13em}
+.theater-shell{border:1px solid #ffffffd9}
+.intro-art{border:4px solid #fff;box-shadow:0 12px 30px #30215b24;background:radial-gradient(ellipse at 50% 100%,#ffd36c 0,#ff8c5b 24%,#7754c7 65%,#3a267e 100%)}
+.intro-art:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 16% 20%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 82% 28%,#fff9 0 3px,transparent 4px),radial-gradient(circle at 72% 75%,#fff8 0 2px,transparent 3px);background-size:140px 120px;pointer-events:none}
+@media(max-width:680px){.brand-logo{width:36px;height:36px}.play-logo{width:38px;height:38px}.play-brand-name{font-size:13px}.auth-logo{width:98px;height:98px}}
+@media(max-width:380px){.brand{gap:7px}.brand-logo{width:32px;height:32px}.play-logo{width:34px;height:34px}.play-brand-name{font-size:12px}}

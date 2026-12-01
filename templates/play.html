@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ test.title }} — Kreativ Pedagoglar{% endblock %}{% block content %}
 <main class="play-page play-theater" id="game" data-slug="{{ test.public_slug }}">
-  <div class="play-brand"><span class="brand-mark">K</span> Kreativ Pedagoglar <span class="theater-tag">INTERAKTIV SINOV</span><button class="screen-toggle" id="screenToggle" type="button" aria-label="To‘liq ekran">⛶ To‘liq ekran</button></div>
+  <div class="play-brand"><img class="brand-logo play-logo" src="{{ url_for('static',filename='img/kreativ-mark.png') }}" alt=""><span class="play-brand-name">Kreativ <b>Pedagoglar</b></span><span class="theater-tag">INTERAKTIV SINOV</span><button class="screen-toggle" id="screenToggle" type="button" aria-label="To‘liq ekran">⛶ To‘liq ekran</button></div>
   <section class="game-shell theater-shell">
     <div id="intro" class="game-screen intro-screen"><div class="intro-art"><div class="stadium-lights"></div><div class="intro-court-lines"></div><div class="intro-ball"></div><div class="intro-hoop"></div></div><span class="eyebrow">SIZNI KATTA SPORT SINOVI KUTMOQDA</span><h1 id="playTitle">{{ test.title }}</h1><p class="muted">{{ test.description }}</p><label class="student-name">Ism va familiyangiz<input id="studentName" maxlength="120" placeholder="Ismingizni kiriting" required></label><button class="btn full start-big" id="beginGame">Musobaqani boshlash <span>→</span></button><p class="intro-hint">Har savolda yangi sport sahnasi — javobingiz natijasini birinchi shaxs nigohidan ko‘ring</p></div>
     <div id="questionScreen" class="game-screen hidden">
@@ -11,4 +11,4 @@
     </div>
     <div id="finishScreen" class="game-screen hidden finish-theater"><div class="finish-trophy">🏆</div><span class="eyebrow">MUSOBAQA YAKUNLANDI</span><h1>Ajoyib natija!</h1><div class="finish-score"><strong id="finalScore">0</strong><span>/ <b id="finalMax">0</b> ball</span></div><p id="finishMessage" class="muted"></p><div id="finishStats" class="finish-stats"></div><p class="muted small">Natijangiz o‘qituvchingizga yuborildi.</p></div>
   </section>
-</main>{% endblock %}{% block scripts %}<script src="{{ url_for('static',filename='js/game.js') }}?v=8.0" defer></script>{% endblock %}
+</main>{% endblock %}{% block scripts %}<script src="{{ url_for('static',filename='js/game.js') }}?v=9.0" defer></script>{% endblock %}
