@@ -7,7 +7,7 @@
   {id:'futbol',label:'FUTBOL',name:'Futbol stadioni'}
  ];
  let data,questions=[],answers=[],idx=0,selected=null,studentName='',busy=false,timerHandle=null,secondsLeft=0,lastSport='',currentSport=null,activeScene=null,sceneToken=0;
- const sceneModulePromise=import('./scene2d.js?v=7').then(m=>m).catch(()=>null);
+ const sceneModulePromise=import('./scene2d.js?v=8').then(m=>m).catch(()=>null);
  async function mountSportScene(type){const token=++sceneToken;if(activeScene){activeScene.dispose();activeScene=null}try{const mod=await sceneModulePromise;if(token!==sceneToken)return;if(!mod)throw Error('Animatsiya moduli yuklanmadi');activeScene=mod.mount2DScene($('stageArt'),type)}catch{$('stageArt').classList.remove('is-3d','is-2d');$('stageArt').innerHTML='<div class="scene-error">Sport sahnasini yuklab bo‘lmadi.</div>'}}
  const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
  function chooseSport(){let pool=sports.filter(s=>s.id!==lastSport);if(!pool.length)pool=sports;currentSport=pool[Math.floor(Math.random()*pool.length)];lastSport=currentSport.id;return currentSport}
