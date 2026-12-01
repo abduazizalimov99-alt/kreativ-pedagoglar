@@ -6,9 +6,9 @@
     <div id="questionScreen" class="game-screen hidden">
       <div class="game-status theater-status"><span class="event-kicker" id="gameLabel">SPORT SINOVI</span><b id="gameCounter"></b><b id="gameTimer" class="game-timer hidden"></b></div>
       <div class="game-progress"><i id="gameProgress"></i></div>
-      <div class="sports-stage" id="sportsStage"><div class="stage-topline"><span id="stageName">SPORT MAYDONI</span><span>LIVE CHALLENGE</span></div><div class="stage-art" id="stageArt" aria-label="Javob natijasini ko‘rsatuvchi 3D sport animatsiyasi"></div><div class="stage-lighting"></div><div class="stage-feedback" id="gameFeedback" role="status"></div></div>
+      <div class="sports-stage" id="sportsStage"><div class="stage-topline"><span id="stageName">SPORT MAYDONI</span><span>OMAD! ✨</span></div><div class="stage-art" id="stageArt" aria-label="Multfilm uslubidagi 3D sport animatsiyasi"></div><div class="stage-lighting"></div></div><div class="stage-feedback" id="gameFeedback" role="status" aria-live="polite"></div>
       <section class="question-panel theater-question"><div class="question-meta"><span class="eyebrow" id="questionIndex"></span><span class="points-pill" id="pointsPill">+1 BALL</span></div><h2 id="questionPrompt"></h2><div id="gameOptions" class="game-options theater-options"></div><div id="openAnswer" class="hidden"><textarea id="openInput" rows="3" placeholder="Javobingizni yozing…"></textarea></div><button class="btn full submit-big" id="submitAnswer" disabled>Javobni yuborish <span>→</span></button></section>
     </div>
     <div id="finishScreen" class="game-screen hidden finish-theater"><div class="finish-trophy">🏆</div><span class="eyebrow">MUSOBAQA YAKUNLANDI</span><h1>Ajoyib natija!</h1><div class="finish-score"><strong id="finalScore">0</strong><span>/ <b id="finalMax">0</b> ball</span></div><p id="finishMessage" class="muted"></p><div id="finishStats" class="finish-stats"></div><p class="muted small">Natijangiz o‘qituvchingizga yuborildi.</p></div>
   </section>
-</main>{% endblock %}{% block scripts %}<script src="{{ url_for('static',filename='js/game.js') }}?v=5.0" defer></script>{% endblock %}
+</main>{% endblock %}{% block scripts %}<script src="{{ url_for('static',filename='js/game.js') }}?v=6.0" defer></script>{% endblock %}

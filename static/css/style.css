@@ -142,3 +142,19 @@ button,.btn{touch-action:manipulation}
 .three-feedback.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.three-feedback.good{color:#8dffd2}.three-feedback.miss{color:#ffd29c}
 @media(max-width:680px){.three-score{top:38px;right:9px;font-size:9px;padding:6px 8px}.three-hint{bottom:9px;left:9px;right:86px;max-width:none;transform:none;font-size:8px;padding:7px 8px}.three-launch{right:9px;bottom:8px;padding:8px 10px;font-size:9px}.three-feedback{white-space:normal;width:max-content;max-width:85%;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.three-feedback{transition:none}}
+
+/* Child-friendly cartoon 3D scene and clear feedback outside the animation */
+.stage-art.is-3d{overflow:hidden;background:#9bdcf5;isolation:isolate}
+.three-scene-canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline:0}
+.sports-stage{background:#9bdcf5;box-shadow:0 8px 22px #344c7920}
+.stage-topline{color:#fff;text-shadow:0 2px 5px #26385b55}
+.stage-lighting{display:none}
+.stage-feedback{position:relative;z-index:1;display:none;width:100%;max-width:100%;margin:10px auto 0;padding:12px 16px;border-radius:15px;text-align:center;font-size:clamp(14px,2vw,18px);font-weight:900;line-height:1.35;white-space:normal;box-shadow:0 4px 14px #25395a12;background:#fff7e5;color:#80501e}
+.stage-feedback.visible{display:block;opacity:1;transform:none}
+.stage-feedback.correct{background:#e4f9ef;color:#18734d;border:1px solid #b5ebcf}
+.stage-feedback.wrong{background:#fff0e7;color:#a64d2d;border:1px solid #ffd2bd}
+.stage-feedback.neutral{background:#f0edff;color:#6252a8;border:1px solid #d8d0ff}
+.sports-stage.action-success{box-shadow:0 0 0 3px #70d6a4,0 8px 22px #344c7920}
+.sports-stage.action-miss{box-shadow:0 0 0 3px #ffc49e,0 8px 22px #344c7920}
+@media(max-width:700px){.sports-stage{height:clamp(175px,54vw,245px)}.stage-feedback{margin-top:8px;padding:10px 12px;font-size:14px}.theater-question{margin-top:12px}}
+@media(max-width:380px){.sports-stage{height:165px}}
