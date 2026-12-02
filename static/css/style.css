@@ -291,3 +291,7 @@ body{background:#f5f0ff;color:#241447}
  .option-edit button{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;font-weight:800;font-size:14px;order:3}
  .option-edit button .lbl{display:inline}
 }
+.join-btn:hover {
+    background: linear-gradient(135deg, #ff8d4d, #ff5a6e)!important;
+    box-shadow: 0 8px 22px #ff5a6e44;
+}
