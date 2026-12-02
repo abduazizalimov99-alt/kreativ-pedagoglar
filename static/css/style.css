@@ -237,3 +237,29 @@ body{background:#f5f0ff;color:#241447}
 .intro-art:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 16% 20%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 82% 28%,#fff9 0 3px,transparent 4px),radial-gradient(circle at 72% 75%,#fff8 0 2px,transparent 3px);background-size:140px 120px;pointer-events:none}
 @media(max-width:680px){.brand-logo{width:36px;height:36px}.play-logo{width:38px;height:38px}.play-brand-name{font-size:13px}.auth-logo{width:98px;height:98px}}
 @media(max-width:380px){.brand{gap:7px}.brand-logo{width:32px;height:32px}.play-logo{width:34px;height:34px}.play-brand-name{font-size:12px}}
+
+/* v10: yangi sport sahnalari — proporsiya saqlanadi, natija aniq ko‘rinadi */
+.sports-stage{height:auto!important;aspect-ratio:2/1;width:100%;max-width:1000px;max-height:max(230px,50vh);margin:0 auto;border:4px solid #fff;border-radius:22px;background:#2b2765;box-shadow:0 12px 28px #1b245026;transition:box-shadow .25s}
+.stage-art.is-2d .sport-canvas{display:block;width:100%;height:100%;object-fit:contain;filter:none}
+.sports-stage.action-success{box-shadow:0 0 0 5px #2fd488,0 0 40px #2fd48899}
+.sports-stage.action-miss{box-shadow:0 0 0 5px #ff8a5a,0 0 32px #ff8a5a77}
+.stage-topline{pointer-events:none;z-index:3}
+.sound-toggle{pointer-events:auto;border:0;border-radius:999px;background:#ffffffd9;color:#2b2765;width:34px;height:34px;font-size:16px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px #0003;padding:0}
+.sound-toggle:hover{background:#fff}
+@media(max-width:700px){.sports-stage{aspect-ratio:16/9;border-width:3px}}
+/* variant tugmalarida natija */
+.theater-options .game-option:disabled{cursor:default;transform:none}
+.theater-options .game-option.is-right{outline:5px solid #12a465;outline-offset:2px;filter:none;background-image:linear-gradient(#2fd48899,#2fd48899);animation:optPop .5s ease}
+.theater-options .game-option.is-right:before{content:"✓";font-size:30px}
+.theater-options .game-option.is-wrong{outline:5px solid #e5492c;outline-offset:2px;filter:none;background-image:linear-gradient(#ff5a3a88,#ff5a3a88);animation:optShake .45s ease}
+.theater-options .game-option.is-wrong:before{content:"✗";font-size:30px}
+.theater-options .game-option.is-dim{opacity:.45;filter:grayscale(.4)}
+@keyframes optPop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.theater-options .game-option{animation:none!important}}
+.sports-stage{max-height:max(220px,44vh)}
+.stage-topline{width:auto!important;max-width:none!important;left:12px!important;right:12px!important;top:10px!important;padding:0!important;background:none!important;backdrop-filter:none!important;justify-content:space-between;align-items:center}
+.stage-topline #stageName{background:#34216bb3;padding:6px 12px;border-radius:999px;backdrop-filter:blur(5px)}
+.theater-options .game-option.is-right{background:#17a866!important;background-image:none!important;opacity:1}
+.theater-options .game-option.is-wrong{background:#e5492c!important;background-image:none!important;opacity:1}
+.sports-stage.action-success #stageName,.sports-stage.action-miss #stageName,.sports-stage.action-neutral #stageName{opacity:0;transition:opacity .2s}
