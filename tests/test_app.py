@@ -33,9 +33,21 @@ class PlatformTests(unittest.TestCase):
   q=public.get_json()['questions'];self.assertNotIn('correct_answer',q[0]);self.assertNotIn('correct',q[0])
   check=self.client.post('/api/public/'+slug+'/check',json={'question_id':q[0]['id'],'answer':'1'})
   self.assertTrue(check.get_json()['correct'])
-  sub=self.client.post('/api/public/'+slug+'/submit',json={'student_name':'Ali','answers':[{'answer':'1'},{'answer':'To‘rt'}]})
+  sub=self.client.post('/api/public/'+slug+'/submit',json={'student_name':'Ali','answers':[{'question_id':q[0]['id'],'answer':'1'},{'question_id':q[1]['id'],'answer':'To‘rt'}]})
   self.assertEqual(sub.status_code,201);self.assertEqual(sub.get_json()['score'],5)
   test_id=out['id'];self.assertEqual(self.client.get(f'/tests/{test_id}/results').status_code,200)
+
+ def test_backup_export_import_roundtrip(self):
+  info=self.create_test()
+  data=self.client.get('/api/backup/export').get_json()
+  self.assertEqual(len(data['tests']),1);self.assertEqual(data['tests'][0]['title'],'Matematika testi')
+  r=self.client.post('/api/backup/import',json=data);self.assertEqual(r.get_json()['skipped'],1)
+  self.client.delete(f"/api/tests/{info['id']}")
+  r=self.client.post('/api/backup/import',json=data);self.assertEqual(r.get_json()['added'],1)
+  again=self.client.get('/api/backup/export').get_json()['tests'][0]
+  self.assertEqual(again['questions'],data['tests'][0]['questions']);self.assertEqual(again['join_code'],data['tests'][0]['join_code'])
+  self.assertEqual(self.client.post('/api/backup/import',json={'tests':[]}).status_code,400)
+  self.assertEqual(self.client.get('/api/backup/export?download=1').headers['Content-Disposition'].startswith('attachment'),True)
  def test_join_by_code(self):
   out=self.create_test()
   ok=self.client.post('/api/join',json={'code':out['code']});self.assertEqual(ok.status_code,200);self.assertIn('/test/',ok.get_json()['url'])

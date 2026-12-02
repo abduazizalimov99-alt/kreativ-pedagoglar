@@ -13,7 +13,7 @@ O‘zbek tilidagi o‘qituvchilar platformasi: test yaratish, o‘yin ko‘rinis
 - Ochiq savollar avtomatik baholanmaydi: o‘qituvchi namunaviy javob bilan solishtirib qo‘lda ball beradi.
 - Natijalar, o‘quvchi ishi va qo‘lda baholash.
 - CSRF himoyasi, server validatsiyasi, egalik tekshiruvlari, rate limiting va xavfsiz cookie sozlamalari.
-- PostgreSQL production uchun; SQLite lokal ishlab chiqish uchun.
+- PostgreSQL production uchun; SQLite faqat lokal ishlab chiqish uchun. Production muhitida DATABASE_URL bo‘lmasa yoki SQLite bo‘lsa, ilova ataylab ishga tushmaydi — testlar yo‘qolishining oldi olinadi.
 
 ## Lokal ishga tushirish
 
@@ -53,15 +53,27 @@ Brauzerda http://127.0.0.1:5000 ni oching. Birinchi ishga tushishda `db.create_a
 3. Render yoki `.env` ichida `GOOGLE_CLIENT_ID` va `GOOGLE_CLIENT_SECRET` ni belgilang.
 4. Kalitlar yo‘q bo‘lsa, Google tugmasi foydalanuvchiga tushunarli xabar ko‘rsatadi.
 
-## Render orqali joylash
-`render.yaml` Web Service va PostgreSQL bazasini ta’riflaydi. GitHub repozitoriyga loyihani yuklab Render Blueprint orqali import qiling. Render `SECRET_KEY` ni avtomatik yaratadi va `DATABASE_URL` ni boshqariladigan PostgreSQL bazasiga bog‘laydi. Google OAuth o‘zgaruvchilarini Dashboard orqali qo‘shing. `RATELIMIT_STORAGE_URI` ko‘p nusxali servis uchun Redis URL bilan almashtirilishi kerak.
+## Bepul joylash (Render Free + Supabase Free)
+
+Ushbu konfiguratsiya Render'da faqat bepul web-servisni ishga tushiradi; ma'lumotlar bazasi alohida Supabase Free PostgreSQL'da turadi. Render'ning lokal fayl tizimi vaqtinchalik, shuning uchun SQLite ishlatmang. `DATABASE_URL` doimo Supabase PostgreSQL ulanish satri bo'lishi kerak.
+
+1. Supabase'da bepul loyiha yarating: https://supabase.com/dashboard.
+2. Project Settings → Database → Connection string bo'limidan **Session pooler** ulanish satrini oling (connection string URI). Parol o'rniga loyiha DB parolini kiriting. `sslmode=require` parametrini saqlang.
+3. GitHub'ga ushbu loyiha fayllarini yuklang.
+4. Render'da New → Blueprint orqali repozitoriyani ulang. `render.yaml` bepul Web Service yaratadi.
+5. Render servisining Environment bo'limida `DATABASE_URL` qiymatiga Supabase ulanish satrini kiriting. `SECRET_KEY` avtomatik yaratiladi.
+6. Deploy qiling. Ilova ishga tushgach, yangi test yarating va qayta kirib saqlanganini tekshiring.
+
+**Bepul tarif cheklovlari:** Supabase Free har bir loyiha uchun 500 MB ma'lumotlar bazasi beradi; bir hafta davomida faollik past bo'lsa loyiha vaqtincha pauzaga qo'yilishi mumkin. Pauza ma'lumotlarni o'chirmaydi, loyihani Supabase panelidan qayta ishga tushirish mumkin. Free tarifda avtomatik backup yo'q — `pg_dump` orqali muntazam резерв nusxa yuklab oling. Render Free servis 15 daqiqa faollik bo'lmasa uxlaydi va keyingi kirishda taxminan bir daqiqada uyg'onadi. Render'dagi SQLite yoki lokal fayllarga ma'lumot saqlamang.
+
+Hech bir bepul bulutli tarif ma'lumotlarni abadiy va yo'qotish xavfisiz saqlashni kafolatlamaydi. Muhim testlar uchun Supabase'dan muntazam резерв nusxa olish shart.
 
 ## Xavfsizlik va ma’lumotlar
 - To‘g‘ri javoblar ommaviy savol API javobida berilmaydi. Variantli javobni tekshirish serverda bajariladi; tekshiruv javobi faqat tanlangan variantning to‘g‘ri/noto‘g‘riligini bildiradi.
 - Ochiq javoblar o‘qituvchi tomonidan tekshiriladi; avtomatik baholash da’vo qilinmaydi.
 - O‘qituvchi har bir test va natijaga faqat o‘z akkaunti orqali kira oladi.
 - Ishlab chiqarishda HTTPS yoqing, kuchli `SECRET_KEY` ishlating, Redis rate limiter sozlang, ma’lumotlar bazasi backup siyosatini yoqing.
-- Hozirgi versiyada `db.create_all()` yangi jadvallarni yaratadi; katta production schema o‘zgarishlari uchun Alembic/Flask-Migrate migratsiyalarini joriy eting.
+- Testlar, savollar, foydalanuvchilar va natijalar PostgreSQL bazasida saqlanadi; web servis qayta deploy/restart bo‘lsa ham qoladi. `db.create_all()` yangi jadvallarni yaratadi; katta production schema o‘zgarishlari uchun Alembic/Flask-Migrate migratsiyalarini joriy eting.
 
 ## Loyiha tuzilishi
 ```

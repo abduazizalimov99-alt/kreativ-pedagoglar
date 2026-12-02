@@ -314,7 +314,9 @@ body{background:#f5f0ff;color:#241447}
  .hero-actions .btn.ghost{flex:1 1 100%}
 }
 
-.join-btn:hover {
-    background: linear-gradient(135deg, #ff8d4d, #ff5a6e)!important;
-    box-shadow: 0 8px 22px #ff5a6e44;
-}
+/* v13: zaxira nusxa */
+.backup-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 18px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 4px 16px #32115c10;font-weight:700;font-size:13px}
+.backup-bar .btn{box-shadow:none;cursor:pointer}.backup-bar .btn.small{padding:8px 13px;font-size:13px}.backup-file{margin:0;display:inline-flex}
+.restore-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 20px;padding:16px 18px;border-radius:16px;background:#fff6df;border:2px solid #ffd978;color:#5a3e0a}
+.restore-banner span{font-size:13px}
+@media(max-width:680px){.backup-bar .btn{flex:1 1 100%}.restore-banner{flex-direction:column;align-items:stretch}}

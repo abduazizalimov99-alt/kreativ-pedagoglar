@@ -17,12 +17,26 @@ from dotenv import load_dotenv
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, '.env'))
+def stable_secret():
+    """SECRET_KEY bo‘lmasa ham barcha worker va qayta ishga tushirishlarda bir xil kalit ishlatiladi (aks holda sessiya uziladi)."""
+    key = os.getenv('SECRET_KEY')
+    if key: return key
+    folder = os.path.join(BASE_DIR, 'instance'); path = os.path.join(folder, 'secret_key')
+    try:
+        os.makedirs(folder, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, 'w') as f: f.write(secrets.token_hex(32))
+        except FileExistsError: pass
+        with open(path) as f: return f.read().strip()
+    except OSError: return 'dev-only-change-this-secret-' + secrets.token_hex(8)
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config.update(
-    SECRET_KEY=os.getenv('SECRET_KEY', 'dev-only-change-this-secret-' + secrets.token_hex(8)),
-    SQLALCHEMY_DATABASE_URI=os.getenv('DATABASE_URL', 'sqlite:///' + os.path.join(BASE_DIR, 'kreativ.db')).replace('postgres://','postgresql://',1),
+    SECRET_KEY=stable_secret(),
+    SQLALCHEMY_DATABASE_URI=(lambda uri: uri.replace('postgres://','postgresql+psycopg://',1).replace('postgresql://','postgresql+psycopg://',1) if uri.startswith(('postgres://','postgresql://')) else uri)(os.getenv('DATABASE_URL', 'sqlite:///' + os.path.join(BASE_DIR, 'kreativ.db'))),
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
+    SQLALCHEMY_ENGINE_OPTIONS={'pool_pre_ping': True, 'pool_recycle': 300},
     MAX_CONTENT_LENGTH=2 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=os.getenv('FLASK_ENV') == 'production' or os.getenv('RENDER') == 'true',
@@ -34,6 +48,13 @@ app.config.update(
     WTF_CSRF_TIME_LIMIT=3600
 )
 db=SQLAlchemy(app)
+IS_PROD = os.getenv('FLASK_ENV', '').lower() == 'production' or os.getenv('RENDER', '').lower() == 'true'
+# Productionda SQLite Render kabi ephemeral filesystemda yo‘qoladi.
+# Noto‘g‘ri konfiguratsiyada jim ishlash o‘rniga servisni ishga tushirmaymiz.
+DB_IS_SQLITE = app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite')
+DB_EPHEMERAL = IS_PROD and DB_IS_SQLITE
+if DB_EPHEMERAL:
+    raise RuntimeError('Production uchun doimiy PostgreSQL kerak: DATABASE_URL sozlanmagan yoki SQLite ko‘rsatilgan. Servis ma’lumot yo‘qolishining oldini olish uchun ishga tushirilmadi.')
 csrf=CSRFProtect(app)
 login_manager=LoginManager(app); login_manager.login_view='login'
 login_manager.login_message='Davom etish uchun tizimga kiring.'
@@ -101,7 +122,7 @@ class SubmissionAnswer(db.Model):
 @login_manager.user_loader
 def load_user(uid): return db.session.get(User, int(uid))
 @app.context_processor
-def inject_csrf(): return {'csrf_token': generate_csrf}
+def inject_csrf(): return {'csrf_token': generate_csrf, 'db_ephemeral': DB_EPHEMERAL}
 @app.after_request
 def security_headers(resp):
     resp.headers['X-Content-Type-Options']='nosniff'; resp.headers['X-Frame-Options']='SAMEORIGIN'
@@ -274,6 +295,38 @@ def api_update(test_id):
 @login_required
 def api_delete(test_id):
     t=owner_test(test_id); db.session.delete(t); db.session.commit(); return jsonify(ok=True)
+def backup_test(t):
+    d = editor_payload(t); d['join_code'] = t.join_code; d['created_at'] = t.created_at.isoformat() if t.created_at else None
+    return d
+@app.get('/api/backup/export')
+@login_required
+def backup_export():
+    tests = Test.query.filter_by(user_id=current_user.id).order_by(Test.created_at).all()
+    resp = jsonify(app='kreativ-pedagoglar', version=1, exported_at=now().isoformat(), tests=[backup_test(t) for t in tests])
+    if request.args.get('download'): resp.headers['Content-Disposition'] = f'attachment; filename=kreativ-testlar-{now():%Y-%m-%d}.json'
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+@app.post('/api/backup/import')
+@login_required
+@limiter.limit('10 per minute')
+def backup_import():
+    data = request.get_json(silent=True)
+    items = data.get('tests') if isinstance(data, dict) else None
+    if not isinstance(items, list) or not items: return jsonify(error='Zaxira fayli noto‘g‘ri yoki bo‘sh.'), 400
+    if len(items) > 300: return jsonify(error='Bir vaqtda 300 tadan ortiq test tiklab bo‘lmaydi.'), 400
+    have = {(t.title, tuple(q.prompt for q in t.questions)) for t in Test.query.filter_by(user_id=current_user.id).all()}
+    added = skipped = failed = 0
+    for item in items:
+        try:
+            title, desc, game, settings, qs = validate_payload(item)
+        except (ValueError, TypeError, AttributeError): failed += 1; continue
+        if (title, tuple(q['prompt'] for q in qs)) in have: skipped += 1; continue
+        code = str(item.get('join_code') or '') if isinstance(item, dict) else ''
+        if not (re.fullmatch(r'\d{6}', code) and not Test.query.filter_by(join_code=code).first()): code = new_join_code()
+        t = Test(user_id=current_user.id, title=title, description=desc, game_type=game, settings=settings, public_slug=secrets.token_urlsafe(9), join_code=code)
+        for q in qs: t.questions.append(Question(**q))
+        db.session.add(t); db.session.commit(); have.add((title, tuple(q['prompt'] for q in qs))); added += 1
+    return jsonify(ok=True, added=added, skipped=skipped, failed=failed)
 @app.get('/api/tests/<int:test_id>/link')
 @login_required
 def api_link(test_id):
