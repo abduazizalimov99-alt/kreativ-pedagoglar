@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<div id="stage" style="width:960px;height:480px;position:relative"></div>
+<script type="module">
+import {mount2DScene} from '/static/js/scene2d.js';
+const q=new URLSearchParams(location.search);
+const host=document.getElementById('stage');
+host.style.width=(q.get('w')||960)+'px';host.style.height=(q.get('h')||480)+'px';
+const s=mount2DScene(host,q.get('sport')||'futbol');
+const t=parseFloat(q.get('t')||'0');
+if(q.get('mode')) s.seek(q.get('mode'),t,q.get('var')||undefined); 
+window.__ready=true;
+</script></body></html>

@@ -7,7 +7,7 @@
   {id:'futbol',label:'FUTBOL',name:'Futbol stadioni'}
  ];
  let data,questions=[],answers=[],idx=0,selected=null,studentName='',busy=false,timerHandle=null,secondsLeft=0,lastSport='',currentSport=null,activeScene=null,sceneToken=0;
- const sceneModulePromise=import('./scene2d.js?v=10').then(m=>m).catch(()=>null);
+ const sceneModulePromise=import('./scene2d.js?v=11').then(m=>m).catch(()=>null);
  async function mountSportScene(type){const token=++sceneToken;if(activeScene){activeScene.dispose();activeScene=null}try{const mod=await sceneModulePromise;if(token!==sceneToken)return;if(!mod)throw Error('Animatsiya moduli yuklanmadi');activeScene=mod.mount2DScene($('stageArt'),type)}catch{$('stageArt').classList.remove('is-3d','is-2d');$('stageArt').innerHTML='<div class="scene-error">Sport sahnasini yuklab bo‘lmadi.</div>'}}
  function syncSound(){const b=$('soundToggle');if(!b||!sceneModuleRef)return;const m=sceneModuleRef.isMuted();b.textContent=m?'🔇':'🔊';b.setAttribute('aria-pressed',String(!m));b.setAttribute('aria-label',m?'Tovushni yoqish':'Tovushni o‘chirish')}
  let sceneModuleRef=null;sceneModulePromise.then(m=>{sceneModuleRef=m;syncSound()});

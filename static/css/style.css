@@ -291,7 +291,25 @@ body{background:#f5f0ff;color:#241447}
  .option-edit button{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;font-weight:800;font-size:14px;order:3}
  .option-edit button .lbl{display:inline}
 }
-.join-btn:hover {
-    background: linear-gradient(135deg, #ff8d4d, #ff5a6e)!important;
-    box-shadow: 0 8px 22px #ff5a6e44;
+
+
+/* v12: o‘yin sahifasi — logotip bloki olib tashlandi, Bosh sahifa tugmasi, kichik ekranlar */
+.play-brand{justify-content:flex-end;min-height:0;margin-bottom:12px}
+.finish-theater .home-btn{margin-top:18px;min-height:54px;padding:14px 30px;font-size:16px}
+.add-question-row{margin-top:14px}
+.add-question{width:100%;min-height:50px;border:2px dashed #cdbbef;background:#faf7ff;color:#5520a5;font-size:15px}
+.add-question:hover{background:#f1eaff}
+@media(max-width:680px){
+ .hero-actions{gap:8px;margin:20px 0}
+ .hero-actions .btn{flex:1 1 calc(50% - 4px);padding:10px 12px;font-size:14px;border-radius:12px;gap:6px;box-shadow:0 3px 0 #351064}
+ .hero-actions .btn.ghost{flex:1 1 100%;box-shadow:none}
+ .lead{font-size:14px}
+ .cta .btn{padding:11px 18px;font-size:14px}
+ .start-big{min-height:48px;font-size:14px}.submit-big{min-height:48px;font-size:14px}
+}
+@media(max-width:380px){
+ .hero-actions{flex-direction:row}
+ .hero-actions .btn{width:auto;flex:1 1 calc(50% - 4px);padding:9px 8px;font-size:13px}
+ .hero-actions .btn span{display:none}
+ .hero-actions .btn.ghost{flex:1 1 100%}
 }

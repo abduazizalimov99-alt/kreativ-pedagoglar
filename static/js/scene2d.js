@@ -304,7 +304,7 @@ SCENES.basketbol = (() => {
     const hop = w.hop >= 0 ? Math.sin(Math.PI * seg(w.hop, 0, .4)) * 14 : 0;
     if (!run || run.mode === 'neutral') {
       const t = run ? run.t : 0, hh = Math.max(-(34 + idle.h), -200);
-      p.drop = 3 + Math.sin(T * 2) * 1.5; p.lean = .05; p.lift = hop + (run ? Math.abs(Math.sin(t * 7)) * 10 : 0);
+      p.drop = 3 + Math.sin(T * 2) * 1.5; p.lean = 0; p.lift = hop + (run ? Math.abs(Math.sin(t * 7)) * 10 : 0);
       p.hR = [44, Math.min(hh, -62)]; p.hL = [16, -74]; p.bendR = 1; p.bendL = 1; if (run) mood = 'happy';
       return { p, mood };
     }
@@ -437,7 +437,7 @@ SCENES.bouling = (() => {
   }
   function pose(st, w) {
     const run = w.run, T = w.T, p = {}; let mood = 'neutral'; const hop = w.hop >= 0 ? Math.sin(Math.PI * seg(w.hop, 0, .4)) * 14 : 0;
-    if (!run || run.mode === 'neutral') { const t = run ? run.t : 0; p.drop = 3 + Math.sin(T * 2) * 1.5; p.lean = .05; p.lift = hop + (run ? Math.abs(Math.sin(t * 7)) * 10 : 0); p.hR = [34, -78]; p.hL = [20, -80]; p.bendR = 1; p.bendL = 1; return { p, mood: run ? 'happy' : 'neutral' }; }
+    if (!run || run.mode === 'neutral') { const t = run ? run.t : 0; p.drop = 3 + Math.sin(T * 2) * 1.5; p.lean = 0; p.lift = hop + (run ? Math.abs(Math.sin(t * 7)) * 10 : 0); p.hR = [34, -78]; p.hL = [20, -80]; p.bendR = 1; p.bendL = 1; return { p, mood: run ? 'happy' : 'neutral' }; }
     const t = run.t, good = run.mode === 'good', tr = run.tRes;
     if (t < REL) {
       const h = handPath(t), u = seg(t, .3, REL); p.hR = [h[0], h[1]]; p.hL = t < .3 ? [lerp(18, -30, eInOut(t / .3)), lerp(-80, -62, t / .3)] : [lerp(-30, -34, u), lerp(-62, -92, u)];
@@ -524,7 +524,7 @@ SCENES.bouling = (() => {
 
 /* ================================================================ FUTBOL */
 SCENES.futbol = (() => {
-  const GL = 300, GR = 660, GY = 272, GT = 152, CX = 480, KID = { x: 440, y: 478, s: .82 }, B0 = { x: 492, y: 446, r: 29 }, KS = .95, KICK = .5, FT = .72;
+  const GL = 300, GR = 660, GY = 272, GT = 152, CX = 480, KID = { x: 480, y: 452, s: .82 }, B0 = { x: 532, y: 420, r: 29 }, KS = .95, KICK = .5, FT = .72;
   const wpt = (px, py, a, lx, ly) => { const dx = lx * KS, dy = (ly + 48) * KS; return [px + dx * Math.cos(a) - dy * Math.sin(a), py + dx * Math.sin(a) + dy * Math.cos(a)]; };
   const flightPos = (u, P1, lift, r1) => { const ue = 1 - Math.pow(1 - clamp(u, 0, 1), 1.6); return { x: lerp(B0.x, P1.x, ue), y: lerp(B0.y, P1.y, ue) - lift * Math.sin(Math.PI * ue), r: lerp(B0.r, r1, ue) }; };
   function plan(run) {
@@ -565,7 +565,7 @@ SCENES.futbol = (() => {
     if (!run) { p.lift = hop; return p; }
     if (run.mode === 'neutral') { p.lift = Math.abs(Math.sin(run.t * 7)) * 12; p.hL = [-34, -80]; p.hR = [34, -80]; return p; }
     const t = run.t, tr = run.tRes;
-    if (t < KICK) { const u = seg(t, 0, .3), v = seg(t, .3, KICK); p.fR = [lerp(11, 24, eOut(u)) + (t >= .3 ? lerp(0, 33, eIn(v)) : 0), t < .3 ? -36 * eOut(u) : lerp(-36, -31, v)]; p.drop = 7 * eOut(u); p.lean = -.06 * u; p.hL = [-42, -70]; p.hR = [38, -34]; }
+    if (t < KICK) { const u = seg(t, 0, .3), v = seg(t, .3, KICK); p.fR = [lerp(11, 24, eOut(u)) + (t >= .3 ? lerp(0, 33, eIn(v)) : 0), t < .3 ? -36 * eOut(u) : lerp(-36, -31, v)]; p.drop = 7 * eOut(u); p.lean = 0; p.hL = [-42, -70]; p.hR = [38, -34]; }
     else if (t < tr) { const u = eOut(seg(t, KICK, KICK + .35)); p.fR = [lerp(57, 38, u), lerp(-31, -66, u)]; p.lift = 8 * Math.sin(Math.PI * seg(t, KICK, KICK + .6)); p.hL = [-40, -84]; p.hR = [38, -70]; p.drop = 4; if (t > KICK + .6) { p.fR = [lerp(38, 11, seg(t, KICK + .6, KICK + .9)), lerp(-66, 0, seg(t, KICK + .6, KICK + .9))]; p.hL = [-34, -110]; p.hR = [34, -110]; } }
     else if (run.mode === 'good') { p.lift = Math.abs(Math.sin((t - tr) * 6.2)) * 30 * (1 - seg(t, tr + 1.3, tr + 1.6)); p.hL = [-30, -214]; p.hR = [30, -214]; p.fL = [-12, 14]; p.fR = [12, 14]; }
     else { const k = eOut(seg(t, tr, tr + .35)); p.hL = [lerp(-34, -17, k), lerp(-110, -152, k)]; p.hR = [lerp(34, 17, k), lerp(-110, -152, k)]; p.drop = 5 + 8 * k; p.headDy = 6 * k; }
