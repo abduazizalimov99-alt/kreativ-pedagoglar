@@ -313,3 +313,8 @@ body{background:#f5f0ff;color:#241447}
  .hero-actions .btn span{display:none}
  .hero-actions .btn.ghost{flex:1 1 100%}
 }
+
+.join-btn:hover {
+    background: linear-gradient(135deg, #ff8d4d, #ff5a6e)!important;
+    box-shadow: 0 8px 22px #ff5a6e44;
+}
