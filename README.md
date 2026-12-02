@@ -8,6 +8,7 @@ O‘zbek tilidagi o‘qituvchilar platformasi: test yaratish, o‘yin ko‘rinis
 - O‘qituvchining shaxsiy kabineti, testlarni qidirish, filtrlash, tahrirlash va o‘chirish.
 - 1–100 savolli testlar: 2–4 variantli va ochiq savollar, ball va javob mezonlari.
 - Basketbol, bouling va futbol sahnalari (v10): bola qahramon, tomoshabinlar, tovushlar. To‘g‘ri javob — gol/xalqa/strayk va ✓ belgisi; noto‘g‘ri — qutqaruv, ustun, chetga ketgan shar va ✗ belgisi. Tanlangan variant yashil/qizil bo‘ladi. Sahna proporsiyasi saqlanadi, `prefers-reduced-motion` hurmat qilinadi, tovushni o‘chirish tugmasi bor.
+- Har bir test 6 xonali kodga ega (havola o‘rniga). Bosh sahifadagi «Test yechish» tugmasi kod kiritish oynasini ochadi; kod `/api/join` orqali tekshiriladi (so‘rovlar soni cheklangan). Eski bazalarda `join_code` ustuni va kodlar ishga tushganda avtomatik qo‘shiladi.
 - Ro‘yxatdan o‘tmasdan ommaviy test bajarish; serverda tekshirish va natijalarni saqlash.
 - Ochiq savollar avtomatik baholanmaydi: o‘qituvchi namunaviy javob bilan solishtirib qo‘lda ball beradi.
 - Natijalar, o‘quvchi ishi va qo‘lda baholash.

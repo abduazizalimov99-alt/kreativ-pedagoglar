@@ -263,3 +263,31 @@ body{background:#f5f0ff;color:#241447}
 .theater-options .game-option.is-right{background:#17a866!important;background-image:none!important;opacity:1}
 .theater-options .game-option.is-wrong{background:#e5492c!important;background-image:none!important;opacity:1}
 .sports-stage.action-success #stageName,.sports-stage.action-miss #stageName,.sports-stage.action-neutral #stageName{opacity:0;transition:opacity .2s}
+
+/* v10: 6 xonali test kodi */
+.hidden{display:none!important}.no-scroll{overflow:hidden}
+.join-btn{background:linear-gradient(135deg,#ff8d4d,#ff5a6e)!important;box-shadow:0 8px 22px #ff5a6e44}
+.nav-join{color:var(--purple);font-weight:800}
+.join-modal{position:fixed;inset:0;z-index:100;background:#1b123c99;backdrop-filter:blur(4px);display:grid;place-items:center;padding:18px}
+.join-card{position:relative;background:#fff;border-radius:26px;padding:34px clamp(18px,4vw,38px);width:min(440px,100%);text-align:center;box-shadow:0 30px 80px #1b123c66;animation:joinIn .25s ease}
+.join-card.shake{animation:optShake .4s ease}
+.join-card h2{font:800 26px Manrope,sans-serif;margin:6px 0 4px}.join-emoji{font-size:46px}
+.join-close{position:absolute;right:14px;top:10px;border:0;background:none;font-size:30px;color:var(--muted);line-height:1}
+.code-boxes{display:flex;gap:8px;justify-content:center;margin:22px 0 10px}
+.code-box{width:clamp(40px,12vw,54px);height:clamp(52px,15vw,68px);text-align:center;font:800 28px Manrope,sans-serif;border:2px solid var(--line);border-radius:14px;background:#faf9ff;color:var(--ink);padding:0}
+.code-box:focus{border-color:var(--purple);box-shadow:0 0 0 4px #7257df2e;outline:0}
+.code-box.bad{border-color:#e5492c;background:#fff3ef}
+.code-boxes .code-box:nth-child(3){margin-right:10px}
+.join-error{min-height:22px;color:#c63a1f;font-weight:700;font-size:14px;margin-bottom:10px}
+.code-display{font:900 clamp(40px,10vw,64px)/1 Manrope,sans-serif;letter-spacing:.12em;color:var(--purple);background:#f3f0ff;border-radius:20px;padding:22px 18px;margin:18px auto;max-width:420px;user-select:all}
+.code-chip{background:#f3f0ff;color:var(--purple);padding:2px 9px;border-radius:8px;letter-spacing:.08em}
+@keyframes joinIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* v11: variantni o‘chirish tugmasi — telefonda yozuv bilan */
+.option-edit button .lbl{display:none}
+.option-edit button .x{font-weight:900}
+@media(max-width:760px){
+ .option-edit{flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+ .option-edit button{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;font-weight:800;font-size:14px;order:3}
+ .option-edit button .lbl{display:inline}
+}

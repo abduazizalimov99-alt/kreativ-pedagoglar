@@ -12,7 +12,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
 from authlib.integrations.flask_client import OAuth
-from sqlalchemy import func, text
+from sqlalchemy import func, text, inspect
 from dotenv import load_dotenv
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -62,6 +62,7 @@ class Test(db.Model):
     game_type=db.Column(db.String(20), default='random')
     settings=db.Column(db.JSON, default=dict)
     public_slug=db.Column(db.String(32), unique=True, nullable=False, index=True)
+    join_code=db.Column(db.String(6), unique=True, index=True)
     is_published=db.Column(db.Boolean, default=True)
     created_at=db.Column(db.DateTime(timezone=True), default=now)
     updated_at=db.Column(db.DateTime(timezone=True), default=now, onupdate=now)
@@ -253,10 +254,10 @@ def preview_teacher(test_id):
 def api_create():
     try:
         title,desc,game,settings,qs=validate_payload(request.get_json())
-        t=Test(user_id=current_user.id,title=title,description=desc,game_type=game,settings=settings,public_slug=secrets.token_urlsafe(9))
+        t=Test(user_id=current_user.id,title=title,description=desc,game_type=game,settings=settings,public_slug=secrets.token_urlsafe(9),join_code=new_join_code())
         for q in qs: t.questions.append(Question(**q))
         db.session.add(t); db.session.commit()
-        return jsonify(id=t.id,url=url_for('public_test',slug=t.public_slug,_external=True)),201
+        return jsonify(id=t.id,code=t.join_code),201
     except (ValueError,TypeError) as e: return jsonify(error=str(e)),400
 @app.put('/api/tests/<int:test_id>')
 @login_required
@@ -276,7 +277,19 @@ def api_delete(test_id):
 @app.get('/api/tests/<int:test_id>/link')
 @login_required
 def api_link(test_id):
-    t=owner_test(test_id); return jsonify(url=url_for('public_test',slug=t.public_slug,_external=True))
+    t=owner_test(test_id); return jsonify(code=t.join_code)
+@app.post('/api/join')
+@limiter.limit('20 per minute')
+def api_join():
+    code=re.sub(r'\D','',str((request.get_json(silent=True) or {}).get('code','')))
+    t=Test.query.filter_by(join_code=code,is_published=True).first() if len(code)==6 else None
+    if not t: return jsonify(error='Bunday kodli test topilmadi. Kodni tekshiring.'),404
+    return jsonify(url=url_for('public_test',slug=t.public_slug))
+@app.get('/join/<code>')
+@limiter.limit('30 per minute')
+def join_by_code(code):
+    t=Test.query.filter_by(join_code=code,is_published=True).first_or_404()
+    return redirect(url_for('public_test',slug=t.public_slug))
 @app.get('/test/<slug>')
 def public_test(slug):
     t=Test.query.filter_by(public_slug=slug,is_published=True).first_or_404()
@@ -365,5 +378,19 @@ def update_settings():
     return redirect(url_for('settings'))
 @app.get('/health')
 def health(): return jsonify(status='ok',database='connected' if db.session.execute(text('SELECT 1')).scalar()==1 else 'unknown')
-with app.app_context(): db.create_all()
+def new_join_code():
+    """Takrorlanmas 6 xonali kod (100000–999999)."""
+    for _ in range(50):
+        code=str(100000+secrets.randbelow(900000))
+        if not Test.query.filter_by(join_code=code).first(): return code
+    raise RuntimeError('Kod yaratib bo‘lmadi')
+def ensure_join_codes():
+    """Eski bazalarda join_code ustunini qo‘shadi va kodsiz testlarga kod beradi."""
+    cols={c['name'] for c in inspect(db.engine).get_columns('test')}
+    if 'join_code' not in cols:
+        db.session.execute(text('ALTER TABLE "test" ADD COLUMN join_code VARCHAR(6)')); db.session.commit()
+    db.session.execute(text('CREATE UNIQUE INDEX IF NOT EXISTS ix_test_join_code ON "test" (join_code)')); db.session.commit()
+    for t in Test.query.filter(Test.join_code.is_(None)).all(): t.join_code=new_join_code(); db.session.commit()
+with app.app_context():
+    db.create_all(); ensure_join_codes()
 if __name__=='__main__': app.run(host='0.0.0.0',port=int(os.getenv('PORT',5000)),debug=False)

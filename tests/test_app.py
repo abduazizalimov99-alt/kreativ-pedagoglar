@@ -28,7 +28,7 @@ class PlatformTests(unittest.TestCase):
   r=self.register();self.assertEqual(r.status_code,200);self.assertIn(b'Xush kelibsiz',r.data)
   self.assertEqual(self.client.get('/dashboard').status_code,200)
  def test_create_public_submission_results(self):
-  out=self.create_test(); slug=out['url'].split('/')[-1]
+  out=self.create_test(); self.assertRegex(out['code'],r'^[1-9]\d{5}$'); slug=self.client.post('/api/join',json={'code':out['code']}).get_json()['url'].split('/')[-1]
   public=self.client.get('/api/public/'+slug);self.assertEqual(public.status_code,200)
   q=public.get_json()['questions'];self.assertNotIn('correct_answer',q[0]);self.assertNotIn('correct',q[0])
   check=self.client.post('/api/public/'+slug+'/check',json={'question_id':q[0]['id'],'answer':'1'})
@@ -36,6 +36,13 @@ class PlatformTests(unittest.TestCase):
   sub=self.client.post('/api/public/'+slug+'/submit',json={'student_name':'Ali','answers':[{'answer':'1'},{'answer':'To‘rt'}]})
   self.assertEqual(sub.status_code,201);self.assertEqual(sub.get_json()['score'],5)
   test_id=out['id'];self.assertEqual(self.client.get(f'/tests/{test_id}/results').status_code,200)
+ def test_join_by_code(self):
+  out=self.create_test()
+  ok=self.client.post('/api/join',json={'code':out['code']});self.assertEqual(ok.status_code,200);self.assertIn('/test/',ok.get_json()['url'])
+  spaced=self.client.post('/api/join',json={'code':out['code'][:3]+' '+out['code'][3:]});self.assertEqual(spaced.status_code,200)
+  self.assertEqual(self.client.post('/api/join',json={'code':'000000'}).status_code,404)
+  self.assertEqual(self.client.post('/api/join',json={'code':'12'}).status_code,404)
+  self.assertEqual(self.client.get('/join/'+out['code']).status_code,302)
  def test_validation_and_logout(self):
   self.register()
   r=self.client.post('/api/tests',json={'title':'','questions':[]})
